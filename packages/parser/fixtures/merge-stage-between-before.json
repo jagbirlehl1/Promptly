@@ -1,0 +1,30 @@
+{
+  "title": "Stage between",
+  "sourceType": "paste",
+  "languageHint": "en",
+  "characters": [
+    { "id": "alice", "displayName": "ALICE", "sortOrder": 0 }
+  ],
+  "elements": [
+    {
+      "id": "e1",
+      "type": "dialogue",
+      "characterId": "alice",
+      "text": "First block.",
+      "parseConfidence": "high"
+    },
+    {
+      "id": "e2",
+      "type": "stage_direction",
+      "text": "(She exits.)",
+      "parseConfidence": "high"
+    },
+    {
+      "id": "e3",
+      "type": "dialogue",
+      "characterId": "alice",
+      "text": "Second block.",
+      "parseConfidence": "high"
+    }
+  ]
+}

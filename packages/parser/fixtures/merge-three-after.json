@@ -1,0 +1,18 @@
+{
+  "title": "Golden merge three",
+  "sourceType": "paste",
+  "languageHint": "en",
+  "characters": [
+    { "id": "alice", "displayName": "ALICE", "sortOrder": 0 }
+  ],
+  "elements": [
+    {
+      "id": "e4",
+      "type": "dialogue",
+      "characterId": "alice",
+      "text": "Line one.\n\nLine two.\n\nLine three.",
+      "parseConfidence": "medium",
+      "sourceLineRange": { "start": 1, "end": 3 }
+    }
+  ]
+}

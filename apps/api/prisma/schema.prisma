@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String?       @unique
+  emailVerifiedAt DateTime?
+  scripts         Script[]
+  sessions        Session[]
+  authSessions    AuthSession[]
+}
+
+model LoginCode {
+  id           String    @id @default(cuid())
+  email        String
+  codeHash     String
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  attemptCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  @@index([email])
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Script {
+  id                   String    @id @default(cuid())
+  ownerId              String
+  owner                User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title                String?
+  sourceType           String
+  sourceHash           String?
+  parsedJson           String
+  /** JSON: { [characterId]: VoiceCastingCategory }. Independent of re-parse; orphan keys pruned on read. */
+  characterVoicesJson  String?
+  version              Int       @default(1)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  sessions             Session[]
+
+  @@index([ownerId])
+}
+
+model Session {
+  id              String    @id @default(cuid())
+  ownerId         String
+  owner           User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  scriptId        String
+  script          Script      @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  userCharacterId String
+  status          String
+  modality        String
+  scopeJson       String
+  startedAt       DateTime    @default(now())
+  endedAt         DateTime?
+  createdAt       DateTime    @default(now())
+  turns           Turn[]
+
+  @@index([ownerId])
+  @@index([scriptId])
+}
+
+model Turn {
+  id        String   @id @default(cuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  lineIndex Int
+  mediaKey  String?
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+}

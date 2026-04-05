@@ -1,0 +1,34 @@
+{
+  "title": "Golden merge three",
+  "sourceType": "paste",
+  "languageHint": "en",
+  "characters": [
+    { "id": "alice", "displayName": "ALICE", "sortOrder": 0 }
+  ],
+  "elements": [
+    {
+      "id": "e1",
+      "type": "dialogue",
+      "characterId": "alice",
+      "text": "Line one.",
+      "parseConfidence": "high",
+      "sourceLineRange": { "start": 1, "end": 1 }
+    },
+    {
+      "id": "e2",
+      "type": "dialogue",
+      "characterId": "alice",
+      "text": "Line two.",
+      "parseConfidence": "medium",
+      "sourceLineRange": { "start": 2, "end": 2 }
+    },
+    {
+      "id": "e3",
+      "type": "dialogue",
+      "characterId": "alice",
+      "text": "Line three.",
+      "parseConfidence": "high",
+      "sourceLineRange": { "start": 3, "end": 3 }
+    }
+  ]
+}

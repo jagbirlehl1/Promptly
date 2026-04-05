@@ -1,0 +1,23 @@
+{
+  "name": "promptly",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @promptly/types && npm run build -w @promptly/parser && npm run build -w @promptly/api && npm run build -w @promptly/web",
+    "free-port:api": "node scripts/free-port.mjs 3333",
+    "dev": "node scripts/free-port.mjs 3333 && concurrently \"npm run dev -w @promptly/api\" \"npm run dev -w @promptly/web\"",
+    "dev:api": "node scripts/free-port.mjs 3333 && npm run dev -w @promptly/api",
+    "dev:web": "npm run dev -w @promptly/web",
+    "test": "npm run test -w @promptly/parser",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "db:push": "cd apps/api && npx prisma db push",
+    "db:seed": "cd apps/api && npx prisma db seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2"
+  }
+}
