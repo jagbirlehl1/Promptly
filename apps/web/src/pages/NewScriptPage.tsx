@@ -89,12 +89,21 @@ export function NewScriptPage() {
         here.
       </p>
 
-      <div className="card">
+      <div className={`card card-loading-wrap${loading ? " card-loading-wrap--busy" : ""}`} aria-busy={loading}>
+        {loading && (
+          <div className="card-loading-overlay" role="status" aria-live="polite">
+            <p className="loading-inline">
+              <span className="spinner" aria-hidden />
+              {phase === "extracting" ? "Extracting text…" : phase === "parsing" ? "Parsing script…" : "Working…"}
+            </p>
+          </div>
+        )}
         <div className="stack">
           <button
             type="button"
             className={tab === "upload" ? "btn" : "btn btn-secondary"}
             onClick={() => setTab("upload")}
+            disabled={loading}
           >
             Upload file
           </button>
@@ -102,12 +111,13 @@ export function NewScriptPage() {
             type="button"
             className={tab === "paste" ? "btn" : "btn btn-secondary"}
             onClick={() => setTab("paste")}
+            disabled={loading}
           >
             Paste text
           </button>
         </div>
 
-        <label className="muted" htmlFor="title" style={{ display: "block", marginTop: "1rem" }}>
+        <label className="muted" htmlFor="title" style={{ display: "block", marginTop: "var(--field-gap-y)" }}>
           Play title (optional)
         </label>
         <input
@@ -124,25 +134,27 @@ export function NewScriptPage() {
         </span>
 
         {tab === "upload" ? (
-          <div style={{ marginTop: "1rem" }}>
-            <p className="muted">PDF, DOCX, or TXT — max {MAX_FILE_MB} MB.</p>
-            <input
-              type="file"
-              accept={ACCEPT}
-              className="input"
-              aria-label="Choose script file"
-              disabled={loading}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void onFile(f);
-              }}
-            />
-            <p className="muted" style={{ marginTop: 8 }}>
-              {loadLabel}
+          <div className="form-field-stack form-field-stack--tight">
+            <p className="muted form-hint-lead">
+              PDF, DOCX, or TXT — max {MAX_FILE_MB} MB.
             </p>
+            <div className="file-input-cluster">
+              <input
+                type="file"
+                accept={ACCEPT}
+                className="input"
+                aria-label="Choose script file"
+                disabled={loading}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void onFile(f);
+                }}
+              />
+              {!loading && <p className="muted">Choose a file to parse your script.</p>}
+            </div>
           </div>
         ) : (
-          <div style={{ marginTop: "1rem" }}>
+          <div className="form-field-stack">
             <textarea
               className="input"
               aria-label="Script text"

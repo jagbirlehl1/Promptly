@@ -153,7 +153,21 @@ export function PracticePage() {
     await startSession(modality);
   }
 
-  if (loading) return <p className="muted">Loading script…</p>;
+  if (loading) {
+    return (
+      <div className="loading-panel" aria-busy="true" aria-live="polite">
+        <div className="loading-panel-title" />
+        <div className="loading-panel-lines">
+          <div className="loading-panel-line" />
+          <div className="loading-panel-line short" />
+        </div>
+        <p className="loading-inline">
+          <span className="spinner" aria-hidden />
+          Loading script…
+        </p>
+      </div>
+    );
+  }
   if (err && !model) return <p role="alert">{err}</p>;
   if (!model || !scriptId) return <p role="alert">Not found</p>;
 
@@ -229,7 +243,7 @@ export function PracticePage() {
           Elements {elementStartIndex}–{elementEndIndex} · ~{scopePages} pages · about {readMinutes} min read
         </p>
 
-        <h2 style={{ marginTop: "1.25rem" }}>Your role</h2>
+        <h2 className="practice-section">Your role</h2>
         <fieldset>
           <legend className="muted">Choose one character you will play</legend>
           <div className="practice-role-list">
@@ -250,7 +264,7 @@ export function PracticePage() {
           </div>
         </fieldset>
 
-        <label className="practice-checkbox" style={{ display: "block", marginTop: "1rem" }}>
+        <label className="practice-checkbox" style={{ display: "block", marginTop: "var(--section-gap-y)" }}>
           <input
             type="checkbox"
             checked={readStageDirections}
@@ -259,7 +273,7 @@ export function PracticePage() {
           Read stage directions aloud during rehearsal
         </label>
 
-        <h2 style={{ marginTop: "1.25rem" }}>Privacy</h2>
+        <h2 className="practice-section">Privacy</h2>
         <p>
           Practice recordings are used only to prepare feedback and are not kept after analysis. See our privacy policy
           for details (link placeholder).
@@ -268,7 +282,7 @@ export function PracticePage() {
           <input type="checkbox" checked={privacyOk} onChange={(e) => setPrivacyOk(e.target.checked)} />I understand
         </label>
 
-        <h2 style={{ marginTop: "1.25rem" }}>Microphone and camera</h2>
+        <h2 className="practice-section">Microphone and camera</h2>
         <p className="muted" style={{ fontSize: "0.95rem" }}>
           Your browser may ask for microphone and camera access when you start. You can change this in site settings
           anytime.

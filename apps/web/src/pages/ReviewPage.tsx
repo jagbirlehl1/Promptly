@@ -184,13 +184,28 @@ export function ReviewPage() {
     }
   }
 
-  if (loading) return <p className="muted">Loading script…</p>;
+  if (loading) {
+    return (
+      <div className="loading-panel" aria-busy="true" aria-live="polite">
+        <div className="loading-panel-title" />
+        <div className="loading-panel-lines">
+          <div className="loading-panel-line" />
+          <div className="loading-panel-line short" />
+          <div className="loading-panel-line" />
+        </div>
+        <p className="loading-inline">
+          <span className="spinner" aria-hidden />
+          Loading script…
+        </p>
+      </div>
+    );
+  }
   if (err || !model) return <p role="alert">{err ?? "Not found"}</p>;
 
   const charNames = new Map(model.characters.map((c) => [c.id, c.displayName]));
 
   return (
-    <div>
+    <div className="review-page-sections">
       <h1>Review script</h1>
       {loc.state?.warnLang && (
         <div className="alert warn">

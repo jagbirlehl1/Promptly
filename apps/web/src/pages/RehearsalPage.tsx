@@ -425,7 +425,21 @@ export function RehearsalPage() {
     if (sessionId) sessionStorage.setItem(`promptly:readStageDirections:${sessionId}`, v ? "1" : "0");
   }
 
-  if (loading) return <p className="muted">Loading rehearsal…</p>;
+  if (loading) {
+    return (
+      <div className="loading-panel" aria-busy="true" aria-live="polite">
+        <div className="loading-panel-title" />
+        <div className="loading-panel-lines">
+          <div className="loading-panel-line" />
+          <div className="loading-panel-line short" />
+        </div>
+        <p className="loading-inline">
+          <span className="spinner" aria-hidden />
+          Loading rehearsal…
+        </p>
+      </div>
+    );
+  }
   if (err || !model || !sessionId || !scope || !userCharacterId) {
     return (
       <div>
@@ -440,13 +454,6 @@ export function RehearsalPage() {
     current?.element.type === "dialogue"
       ? charNames.get(current.element.characterId!) ?? current.element.characterId
       : "Stage direction";
-
-  const needsPartnerHear =
-    !!current &&
-    !paused &&
-    !!userCharacterId &&
-    shouldSpeakLine(current, userCharacterId, readStageDirections) &&
-    !isUserLine();
 
   const showAgain =
     current &&
@@ -493,11 +500,16 @@ export function RehearsalPage() {
         <p className="rehearsal-meta muted">
           Line {lineIndex + 1} of {lines.length}
           {uploading && " · Saving…"}
-          {needsPartnerHear && ttsBusy && " · Reading line…"}
           {modality === "audio_only" && (
             <span> · Audio-only session (video off)—feedback may focus on voice.</span>
           )}
         </p>
+        {ttsBusy ? (
+          <p className="rehearsal-reading" aria-live="polite">
+            <span className="spinner" aria-hidden />
+            Reading…
+          </p>
+        ) : null}
         <p className="muted" style={{ fontSize: "0.9rem" }}>
           Partner lines play automatically, then the script advances. On your lines, about 1.5 seconds of silence moves
           you forward. Use Skip line or the right arrow (→) to jump ahead.
@@ -528,9 +540,14 @@ export function RehearsalPage() {
           </div>
         )}
         <p className="rehearsal-speaker">{speakerLabel}</p>
-        <p className={isUserLine() ? "rehearsal-line rehearsal-line-user" : "rehearsal-line"}>
-          {current?.element.text}
-        </p>
+        {isUserLine() ? (
+          <div className="rehearsal-line-user-wrap">
+            <span className="rehearsal-line-user-badge">Your line</span>
+            <p className="rehearsal-line rehearsal-line-user">{current?.element.text}</p>
+          </div>
+        ) : (
+          <p className="rehearsal-line">{current?.element.text}</p>
+        )}
 
         <div className="rehearsal-actions">
           {!atEnd && (

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { ThemeSelect } from "../components/ThemeSelect";
 import {
   clearSignedOutFlag,
   postAuthEmailCodeRequest,
@@ -14,9 +15,16 @@ export function LoginPage() {
   const [code, setCode] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resendSec, setResendSec] = useState(0);
   const [searchParams] = useSearchParams();
   const expired = searchParams.get("expired") === "1";
   const nav = useNavigate();
+
+  useEffect(() => {
+    if (resendSec <= 0) return;
+    const t = window.setInterval(() => setResendSec((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendSec]);
 
   if (getSessionToken()) {
     return <Navigate to="/scripts" replace />;
@@ -25,9 +33,14 @@ export function LoginPage() {
   async function sendCode() {
     setErr(null);
     setBusy(true);
+    const isResend = step === "code";
     try {
       await postAuthEmailCodeRequest(email.trim());
-      setStep("code");
+      if (isResend) {
+        setResendSec(60);
+      } else {
+        setStep("code");
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not send code");
     } finally {
@@ -50,8 +63,16 @@ export function LoginPage() {
     }
   }
 
+  const resendLabel =
+    resendSec > 0
+      ? `Resend in ${Math.floor(resendSec / 60)}:${(resendSec % 60).toString().padStart(2, "0")}`
+      : "Resend code";
+
   return (
-    <div>
+    <div className="login-page">
+      <div className="login-toolbar">
+        <ThemeSelect />
+      </div>
       <h1>Sign in</h1>
       {expired && (
         <p className="alert warn" role="status">
@@ -61,6 +82,7 @@ export function LoginPage() {
       <div className="card">
         {step === "email" ? (
           <>
+            <p className="login-step-label">Step 1 of 2</p>
             <p className="muted">We’ll email you a 6-digit code. No password to remember.</p>
             <label>
               Email
@@ -85,6 +107,7 @@ export function LoginPage() {
           </>
         ) : (
           <>
+            <p className="login-step-label">Step 2 of 2</p>
             <p className="muted">
               We sent a code to <strong>{email}</strong>. It expires in 10 minutes.
             </p>
@@ -117,12 +140,18 @@ export function LoginPage() {
                   setStep("email");
                   setCode("");
                   setErr(null);
+                  setResendSec(0);
                 }}
               >
                 Use a different email
               </button>
-              <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void sendCode()}>
-                Resend code
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={busy || resendSec > 0}
+                onClick={() => void sendCode()}
+              >
+                {resendLabel}
               </button>
             </div>
           </>

@@ -18,6 +18,7 @@ import { RehearsalPage } from "./pages/RehearsalPage";
 import { LoginPage } from "./pages/LoginPage";
 import { postLogout } from "./api";
 import { getSessionToken, isAuthenticated } from "./authStorage";
+import { ThemeSelect } from "./components/ThemeSelect";
 
 function RequireAuth() {
   const loc = useLocation();
@@ -45,15 +46,18 @@ function AppHeader() {
       <NavLink to="/" className="logo" end>
         Promptly
       </NavLink>
-      <nav className="nav">
-        <NavLink to="/scripts/new">Add script</NavLink>
-        <NavLink to="/scripts">My scripts</NavLink>
-        {session ? (
-          <button type="button" className="btn btn-secondary" style={{ marginLeft: "0.5rem" }} onClick={() => void signOut()}>
-            Sign out
-          </button>
-        ) : null}
-      </nav>
+      <div className="header-right">
+        <ThemeSelect />
+        <nav className="nav">
+          <NavLink to="/scripts/new">Add script</NavLink>
+          <NavLink to="/scripts">My scripts</NavLink>
+          {session ? (
+            <button type="button" className="btn btn-secondary" onClick={() => void signOut()}>
+              Sign out
+            </button>
+          ) : null}
+        </nav>
+      </div>
     </header>
   );
 }
