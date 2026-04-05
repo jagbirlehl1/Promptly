@@ -56,7 +56,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         },
       });
 
-      sendLoginCodeEmail(request.log, email, plain, Math.floor(CODE_TTL_MS / 60_000));
+      try {
+        await sendLoginCodeEmail(request.log, email, plain, Math.floor(CODE_TTL_MS / 60_000));
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Could not send email";
+        return reply.status(503).send(apiError("EMAIL_UNAVAILABLE", msg, "Try again in a few minutes."));
+      }
 
       return reply.status(202).send({ sent: true });
     },
