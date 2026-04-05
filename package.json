@@ -16,6 +16,9 @@
     "db:push": "cd apps/api && npx prisma db push",
     "db:seed": "cd apps/api && npx prisma db seed"
   },
+  "dependencies": {
+    "resend": "^6.10.0"
+  },
   "devDependencies": {
     "concurrently": "^9.1.0",
     "typescript": "^5.7.2"

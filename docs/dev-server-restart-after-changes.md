@@ -63,6 +63,17 @@ npm test
 npm run typecheck -ws --if-present
 ```
 
+## Replit and other cloud shells
+
+This repo is an **npm workspace**. Install dependencies **from the repository root** (`~/workspace` on Replit), not only inside `apps/api`:
+
+```bash
+cd ~/workspace
+npm install
+```
+
+If you see `Cannot find package 'resend'` (or other API deps), a root install was skipped or incomplete. `free-port` falls back to Linux `ss` when `lsof` is missing; no extra package is required for that.
+
 ## Quick reference
 
 | Situation | What to run |
